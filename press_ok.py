@@ -88,15 +88,20 @@ class Story:
             return {}
         return data
 
-    def address(self, page):
+    def address(self, page, start=""):
         """A page is opened as a file, the README of the branch with its name. GitHub shows a file at
         once and then jumps to the place named at the end of the address. A branch without a file
         starts with the list of its files, and on a phone that list hides the window for seconds.
-        The first page of a profile is the page of its user."""
+        The first page of a profile is the page of its user.
+
+        From the front of a repository, its first page, the way goes through www. Then the browser
+        loads the next page afresh. Otherwise GitHub first keeps the place the reader had scrolled
+        to, and that is far below the window."""
         user, repo = self.known.get("user"), self.known["repo"]
         if page == "main" and repo == user:
             return f"https://github.com/{user}"
-        return f"https://github.com/{user}/{repo}/blob/{page}/README.md#{page}"
+        www = "www." if start == "main" and repo != user else ""
+        return f"https://{www}github.com/{user}/{repo}/blob/{page}/README.md#{page}"
 
     # ------------------------------------------------------------ mistakes
 
@@ -436,7 +441,10 @@ def files_of(story, out, first):
             files[folder / "window" / f"{part.name}-light.svg"] = part.light
             files[folder / "window" / f"{part.name}-dark.svg"] = part.dark
         window = window_html(
-            name, bands, story.address, lambda part, shade: f"window/{part.name}-{shade}.svg"
+            name,
+            bands,
+            lambda page, start=name: story.address(page, start),
+            lambda part, shade: f"window/{part.name}-{shade}.svg",
         )
         files[folder / "README.md"] = f"{MARK}\n{window}\n\n{story.texts[name]}"
     files[out / "look.html"] = look_html(story, windows)

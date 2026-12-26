@@ -296,11 +296,12 @@ class Pages(unittest.TestCase):
         for out, pages in self.readmes.items():
             user = self.outs[out].known["user"]
             repo = self.outs[out].known.get("repo", user)
-            place = rf"https://github\.com/{user}/{repo}/blob/([a-z0-9_-]+)/README\.md#\1"
             first = f"https://github.com/{user}" if repo == user else ""
             ways = {}
             for name, page in pages.items():
                 links = {picture.link for picture in page.pictures if picture.link}
+                host = r"www\.github\.com" if name == "main" and repo != user else r"github\.com"
+                place = rf"https://{host}/{user}/{repo}/blob/([a-z0-9_-]+)/README\.md#\1"
                 ways[name] = {"main" if to == first else re.fullmatch(place, to)[1] for to in links}
                 self.assertTrue(ways[name] - {name}, f"{name} is a dead end")
                 text = (out / name / "README.md").read_text(encoding="utf-8")
@@ -317,10 +318,10 @@ class Pages(unittest.TestCase):
         for out, pages in self.readmes.items():
             story = self.outs[out]
             for name, page in story.pages.items():
-                wanted = [story.known[f"page:{page['close']}"]] if "close" in page else []
-                wanted += [story.known[f"page:{b['to']}"] for b in page["buttons"] if "to" in b]
+                ways = [page["close"]] if "close" in page else []
+                ways += [button["to"] for button in page["buttons"] if "to" in button]
                 links = [picture.link for picture in pages[name].pictures if picture.link]
-                self.assertEqual(links, wanted, name)
+                self.assertEqual(links, [story.address(way, name) for way in ways], name)
 
     def test_a_page_has_its_full_length_before_its_pictures_are_loaded(self):
         for page in self.pages:
