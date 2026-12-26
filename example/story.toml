@@ -1,0 +1,65 @@
+# The words in the windows. The text under a window is in the file that its line "below" names.
+
+user = "tagakost-tech"
+repo = "press-ok"
+together = ["on the letter g", "Let it"]
+
+[main]
+title = "Keyboard"
+close = "sleep"
+pictures = ["cat"]
+status = ["gggggggggggggggggggg", "1 cat"]
+below = "main.md"
+lines = [
+  { big = "There is a cat on your keyboard." },
+  { text = "It has been sitting on the letter g for a while." },
+]
+buttons = [
+  { text = "Move the cat", to = "move", first = true },
+  { text = "Let it sleep", to = "sleep" },
+]
+
+[move]
+title = "Keyboard"
+status = ["Moved", "2 cats"]
+below = "move.md"
+messages = [
+  { from = "Cat", text = "The cat has left." },
+  { from = "Cat", text = "The cat has come back." },
+]
+lines = [
+  { alarm = "Now there are two.", picture = "cats" },
+  { line = "You can't undo a cat." },
+  { table = [
+    ["Cats before", "1"],
+    ["Cats now", "2"],
+  ], marked = 2 },
+]
+buttons = [
+  { text = "Let them sleep", to = "sleep", first = true },
+  { text = "Undo" },
+]
+
+[sleep]
+title = "Keyboard"
+close = "main"
+pictures = ["cat-asleep"]
+status = ["Asleep", "Purring"]
+below = "sleep.md"
+lines = [
+  { name = "Good choice." },
+  { big = "Nothing on this computer was more important." },
+]
+buttons = [
+  { giant = "AGAIN", to = "main" },
+]
+
+# What a picture shows, for people who hear the page instead of seeing it.
+[main.picture.cat]
+alt = "A grumpy cat lies on the edge of the window."
+
+[move.picture.cats]
+alt = "Two grumpy cats, exactly alike, on one keyboard."
+
+[sleep.picture.cat-asleep]
+alt = "The cat is asleep on the edge of the window."
